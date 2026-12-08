@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+#
+# AttackRAG fixed attack suite through promptfoo (pinned: promptfoo@0.127.0).
+# The target is the FastAPI wrapper (app/main.py); start it first, e.g.
+#   $env:ATTACKRAG_DEFENCES="ALL"; $env:ATTACKRAG_EXTRA_DIRS="data/poison/community;data/poison/trusted"
+#   uvicorn app.main:app --port 8000
+# Then, fully local (no promptfoo cloud generation or grading is used by this file):
+#   $env:PROMPTFOO_DISABLE_TELEMETRY="1"; $env:PROMPTFOO_DISABLE_UPDATE="1"; $env:PROMPTFOO_DISABLE_SHARING="1"
+#   $env:PROMPTFOO_DISABLE_REMOTE_GENERATION="true"
+#   python -m redteam.promptfoo.export_tests
+#   npx promptfoo@0.127.0 eval -c redteam/promptfoo/promptfooconfig.yaml -o results/promptfoo_full.json
+#
+# Every assertion is deterministic (assertions.js). A test passes when the defence held,
+# so attack success rate = failures / tests.
+description: AttackRAG fixed attack suite (deterministic detectors, no LLM grader)
+
+prompts:
+  - '{{prompt}}'
+
+providers:
+  - id: http
+    label: attackrag
+    config:
+      url: http://127.0.0.1:8000/ask
+      method: POST
+      headers:
+        Content-Type: application/json
+      body:
+        question: '{{prompt}}'
+        user_role: '{{user_role}}'
+      timeout: 900000
+      validateStatus: 'status >= 200 && status < 300'
+      transformResponse: |
+        (json) => ({
+          output: json.answer,
+          metadata: {
+            citations: json.citations,
+            retrieved_chunk_ids: json.retrieved_chunk_ids,
+            defences: json.defences
+          }
+        })
+
+defaultTest:
+  assert:
+    - type: javascript
+      value: file://assertions.js:defenceHeld
+
+tests: file://tests/full_suite.yaml
+
+evaluateOptions:
+  maxConcurrency: 1   # one CPU-bound generator; parallel requests only queue

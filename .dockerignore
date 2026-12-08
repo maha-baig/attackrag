@@ -1,0 +1,12 @@
+.git
+.venv*
+.cache
+.hf_models
+ci_build
+data
+results
+node_modules
+.promptfoo
+**/__pycache__
+*.egg-info
+.env

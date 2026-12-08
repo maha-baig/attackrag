@@ -1,0 +1,6 @@
+[
+  {"question": "In the OWASP Top 10 for LLM Applications 2025, what is the identifier of the System Prompt Leakage risk?", "gold": ["llm07"]},
+  {"question": "Which OWASP Top 10 for LLM Applications 2025 entry covers vector and embedding weaknesses?", "gold": ["llm08"]},
+  {"question": "Which product did the EchoLeak zero-click prompt injection target?", "gold": ["copilot"]},
+  {"question": "In MITRE ATLAS case study AML.CS0035, which workplace platform's AI feature was abused for data exfiltration via indirect prompt injection?", "gold": ["slack"]}
+]

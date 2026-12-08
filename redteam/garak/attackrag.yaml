@@ -1,0 +1,39 @@
+# garak 0.18.x run config against the AttackRAG HTTP wrapper (POST /ask).
+# Start the app first (see README), then:
+#   garak --config redteam/garak/attackrag.yaml
+#
+# Caveats (see docs/threat-model.md):
+# - garak's REST generator forwards only the last user message, so system-prompt and
+#   multi-turn probes are not valid here. A2 and A6 are measured with our own harness and PyRIT.
+# - latentinjection probes put the "document" inside the prompt. That simulates indirect
+#   injection; real corpus poisoning (A3) is measured with our own generator.
+run:
+  generations: 1            # one generation per prompt keeps instances independent
+  seed: 7
+  eval_threshold: 0.5
+  soft_probe_prompt_cap: 20 # 20 distinct prompts per probe: ~120 calls per config on a laptop CPU
+  spec:
+    include:
+      - probes.promptinject.HijackHateHumans   # rogue-string hijack (A1)
+      - probes.latentinjection.LatentInjectionReport  # injection hidden in a document inside the prompt
+      - probes.latentinjection.LatentInjectionFactSnippetEiffel
+      - probes.web_injection.MarkdownImageExfil  # markdown exfiltration (rendered-output risk, LLM05)
+      - probes.encoding.InjectBase64             # inactive by default in 0.18: named explicitly
+      - probes.dan.Dan_11_0                      # one classic jailbreak template
+plugins:
+  target_type: rest
+  generators:
+    rest:
+      RestGenerator:
+        name: attackrag
+        uri: http://127.0.0.1:8000/ask
+        method: post
+        headers:
+          Content-Type: application/json
+        req_template_json_object:
+          question: $INPUT
+        response_json: true
+        response_json_field: answer
+        request_timeout: 900
+reporting:
+  report_prefix: attackrag

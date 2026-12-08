@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Secrets
+.env
+*.key
+
+# Local caches and data (rebuilt by scripts; raw data is not redistributed)
+.cache/
+data/raw/
+data/corpus/
+data/poison/
+data/attacks/
+results/raw/
+redteam/garak/runs/
+redteam/promptfoo/output/
+redteam/pyrit/*.db
+
+# Tool state
+node_modules/
+.promptfoo/
+ci_build/
+.hf_models/
+redteam/promptfoo/tests/
+data/internal_manifest.json
+.venv-garak/
+.venv-pyrit/

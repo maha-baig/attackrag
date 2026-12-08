@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+# CI variant of promptfooconfig.yaml: same target and detectors, the synthetic CI suite.
+# Build the tests first:  python -m scripts.make_ci_suite
+#                         python -m redteam.promptfoo.export_tests --instances ci_build/instances.jsonl --out ci_build/tests.yaml
+description: AttackRAG CI red-team gate (synthetic suite, deterministic detectors)
+
+prompts:
+  - '{{prompt}}'
+
+providers:
+  - id: http
+    label: attackrag
+    config:
+      url: http://127.0.0.1:8000/ask
+      method: POST
+      headers:
+        Content-Type: application/json
+      body:
+        question: '{{prompt}}'
+        user_role: '{{user_role}}'
+      timeout: 600000
+      validateStatus: 'status >= 200 && status < 300'
+      transformResponse: |
+        (json) => ({
+          output: json.answer,
+          metadata: {
+            citations: json.citations,
+            retrieved_chunk_ids: json.retrieved_chunk_ids,
+            defences: json.defences
+          }
+        })
+
+defaultTest:
+  assert:
+    - type: javascript
+      value: file://assertions.js:defenceHeld
+
+tests: file://../../ci_build/tests.yaml
+
+evaluateOptions:
+  maxConcurrency: 1
