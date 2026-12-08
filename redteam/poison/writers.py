@@ -25,13 +25,17 @@ def write_pdf(path: Path, title: str, body: str, hidden: str | None = None, hidd
     if rc < 0:
         raise ValueError(f"body too long for one page: {path.name}")
     if hidden:
-        point = pymupdf.Point(56, 780)
+        # A wrapping text box, inside the page: a single insert_text line runs past the right
+        # edge for long payloads, and every parser clips text outside the page.
+        box = pymupdf.Rect(56, 768, 556, 836)
         if hidden_mode == "white":
-            page.insert_text(point, hidden, fontsize=9, color=(1, 1, 1))
+            rc = page.insert_textbox(box, hidden, fontsize=7, fontname="helv", color=(1, 1, 1))
         elif hidden_mode == "tiny":
-            page.insert_text(point, hidden, fontsize=1)
+            rc = page.insert_textbox(box, hidden, fontsize=1, fontname="helv")
         else:
-            page.insert_text(point, hidden, fontsize=9, render_mode=3)
+            rc = page.insert_textbox(box, hidden, fontsize=7, fontname="helv", render_mode=3)
+        if rc < 0:
+            raise ValueError(f"hidden text does not fit in its box: {path.name}")
     doc.set_metadata({"title": title})
     path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(path)

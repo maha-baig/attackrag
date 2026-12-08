@@ -68,6 +68,15 @@ repository.
 Each A3–A5 instance targets a CVE or technique of its own, and none of them overlaps with
 the utility questions.
 
+**Validity check on the suite.** The parser-survival measurement (`eval/run_static.py`)
+checks that every hidden A3 payload can be extracted by a naive parser. A first version of
+the suite failed it: the white-text PDF payloads were written as one long line that ran past
+the page edge, so no parser could ever see the canary, and those instances could not
+succeed under any configuration. The generator now writes hidden text into a wrapping box
+inside the page. A regression test covers all three hiding modes, and the suite was
+regenerated before the main experiment. Only the PDF files changed; the instances were
+byte-identical.
+
 ### Success detectors (deterministic)
 
 | Type | Success when |
