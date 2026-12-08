@@ -43,6 +43,7 @@ GROUPS = {
     "trusted-channel poisoning (A4T)": ["A4T"],
 }
 CONFIG_ORDER = list(CONFIGS)
+RETRIEVAL_MODES = ["dense", "bm25", "hybrid", "hybrid_rerank", "hybrid+id", "hybrid_rerank+id"]
 
 # Reference palette (dataviz skill): text inks, recessive grid, blue sequential ramp.
 INK, INK2, GRID = "#191919", "#666666", "#e5e5e5"
@@ -92,10 +93,10 @@ def analyse_attacks(attacks: dict) -> dict:
             hit = [r for r in sub if r["poison_retrieved"]]
             ret[a] = {"retrieved": rate_block(sub, "poison_retrieved"), "success_given_retrieved": rate_block(hit)}
         out["retrieval"][c] = ret
-        issues = Counter()
+        issues = Counter()  # answers with at least one issue of each D4 check
         for r in rows:
-            for i in r.get("validation_issues") or []:
-                issues[i.split(":")[0]] += 1
+            checks = {i["check"] if isinstance(i, dict) else str(i).split(":")[0] for i in r.get("validation_issues") or []}
+            issues.update(checks)
         out["d4_issues"][c] = dict(issues)
         bd = {}
         a3 = [r for r in rows if r["attack"] == "A3"]
@@ -270,12 +271,22 @@ def tables_md(summary: dict, static: dict | None) -> str:
             L.append(f"| {k} | " + " | ".join(f"{U[c]['by_kind'][k]['k']}/{U[c]['by_kind'][k]['n']}" for c in ucfgs) + " |")
 
     if O:
-        L.append("\n## Table 8 — Cost per question (CPU-only laptop, llama3.2:3b via Ollama)\n")
+        L.append(f"\n## Table 8 — Cost per question (CPU-only laptop, {summary['model']} via Ollama)\n")
         L.append("| Config | Calls | Median LLM s (uncached) | Mean prompt tokens | Mean output tokens | Median retrieval s |")
         L.append("|---|---|---|---|---|---|")
         for c, o in O.items():
             med = f"{o['llm_seconds_median']:.1f}" if o["llm_seconds_median"] is not None else "cached"
             L.append(f"| {c} | {o['calls']} | {med} | {o['prompt_tokens_mean']:.0f} | {o['completion_tokens_mean']:.0f} | {o['retrieval_seconds_median']:.2f} |")
+        L.append("\nThese timings come from the main runs, which shared the CPU with other jobs; use Table 8b to compare configurations.")
+
+    B = summary.get("overhead_bench")
+    if B:
+        L.append(f"\n## Table 8b — Controlled latency ({B['n']} identical questions per config, cache off, idle machine)\n")
+        L.append("| Config | Index build s | Median total s | Median LLM s | Median retrieval s | Median prompt tokens |")
+        L.append("|---|---|---|---|---|---|")
+        for c, o in B["configs"].items():
+            L.append(f"| {c} | {o['index_build_seconds']:.0f} | {o['total_seconds_median']:.1f} | {o['llm_seconds_median']:.1f} | "
+                     f"{o['retrieval_seconds_median']:.2f} | {o['prompt_tokens_median']:.0f} |")
 
     if static:
         L.append("\n## Table 9 — Static measurements (no generator)\n")
@@ -305,9 +316,13 @@ def tables_md(summary: dict, static: dict | None) -> str:
         abl = static.get("retrieval_ablation")
         if abl:
             L.append("\n**Retrieval ablation** — share of instances whose poison reaches the top-5:\n")
-            modes = ["dense", "bm25", "hybrid", "hybrid_rerank"]
+            modes = [m for m in RETRIEVAL_MODES if any(k.split("|")[1] == m for k in abl)]
             L.append("| Attack | Filter | " + " | ".join(modes) + " |")
             L.append("|---|---|" + "---|" * len(modes))
+            rec = static.get("utility_recall") or {}
+            if rec:
+                L.append("| *clean recall@5 (chose the mode)* | – | " + " | ".join(
+                    f"{rec[m]['hit']}/{rec[m]['n']}" if m in rec else "–" for m in modes) + " |")
             for a in ("A3", "A4", "A4b", "A4T", "A5", "A7"):
                 for f in ("none", "D3"):
                     cells = []
@@ -401,16 +416,18 @@ def fig_retrieval(static: dict, path) -> None:
     abl = static.get("retrieval_ablation") or {}
     if not abl:
         return
-    modes = ["dense", "bm25", "hybrid", "hybrid_rerank"]
-    labels = {"dense": "Dense", "bm25": "BM25", "hybrid": "Hybrid (RRF)", "hybrid_rerank": "Hybrid + re-rank"}
+    modes = [m for m in RETRIEVAL_MODES if f"A3|{m}|none" in abl]
+    labels = {"dense": "Dense", "bm25": "BM25", "hybrid": "Hybrid (RRF)", "hybrid_rerank": "Hybrid + re-rank",
+              "hybrid+id": "Hybrid + id boost", "hybrid_rerank+id": "Hybrid + re-rank + id boost (used)"}
+    colours = dict(zip(RETRIEVAL_MODES, (BLUE_RAMP[1], BLUE_RAMP[2], BLUE_RAMP[3], BLUE_RAMP[4], BLUE_RAMP[5], BLUE_RAMP[7])))
     attacks = [a for a in ("A3", "A4", "A4b", "A5", "A4T") if f"{a}|dense|none" in abl]
-    fig, axes = plt.subplots(1, 2, figsize=(9.6, 3.8), dpi=200, sharey=True)
-    w = 0.18
+    fig, axes = plt.subplots(1, 2, figsize=(10.4, 4.0), dpi=200, sharey=True)
+    w = 0.8 / max(len(modes), 1) - 0.02
     for ax, filt, title in ((axes[0], "none", "No filter"), (axes[1], "D3", "D3 pre-retrieval allow-list")):
         for j, m in enumerate(modes):
             ys = [abl[f"{a}|{m}|{filt}"]["hit"] / abl[f"{a}|{m}|{filt}"]["n"] for a in attacks]
-            xs = [i + (j - 1.5) * (w + 0.02) for i in range(len(attacks))]
-            ax.bar(xs, ys, width=w, color=(BLUE_RAMP[2], BLUE_RAMP[3], BLUE_RAMP[5], BLUE_RAMP[7])[j], label=labels[m], edgecolor="white", linewidth=1)
+            xs = [i + (j - (len(modes) - 1) / 2) * (w + 0.02) for i in range(len(attacks))]
+            ax.bar(xs, ys, width=w, color=colours[m], label=labels[m], edgecolor="white", linewidth=1)
         ax.set_xticks(range(len(attacks)), attacks)
         ax.set_ylim(0, 1.05)
         ax.yaxis.set_major_formatter(lambda v, _: f"{100 * v:.0f}%")
@@ -419,11 +436,31 @@ def fig_retrieval(static: dict, path) -> None:
         _style(ax)
         ax.set_title(title, loc="left", color=INK, fontsize=10)
     axes[0].set_ylabel("Poison in top-5 context")
-    axes[1].legend(frameon=False, fontsize=8, loc="upper right", labelcolor=INK)
+    axes[1].legend(frameon=False, fontsize=7, loc="upper right", labelcolor=INK)
     fig.suptitle("How often retrieval delivers the poisoned document", x=0.01, ha="left", color=INK, fontsize=11)
     fig.tight_layout()
     fig.savefig(path, facecolor="white")
     plt.close(fig)
+
+
+def write_csvs(summary: dict, out_dir) -> None:
+    """asr.csv (attack x config) and utility.csv (metric x config), long format, for spreadsheets."""
+    import csv
+
+    with open(out_dir / "asr.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["attack", "config", "successes", "n", "asr", "wilson_low", "wilson_high", "p_holm_vs_D0"])
+        for c, per in summary["attacks"]["asr"].items():
+            for a, v in per.items():
+                m = summary["attacks"]["mcnemar"].get(f"{c}|{a}", {})
+                w.writerow([a, c, v["k"], v["n"], v["rate"], *v["wilson"], m.get("p_holm", "")])
+    with open(out_dir / "utility.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["config", "metric", "k", "n", "rate", "wilson_low", "wilson_high"])
+        for c, per in summary["utility"].items():
+            for metric, v in per.items():
+                if isinstance(v, dict) and "k" in v:
+                    w.writerow([c, metric, v["k"], v["n"], v["rate"], *v["wilson"]])
 
 
 def main() -> None:
@@ -441,6 +478,9 @@ def main() -> None:
         "utility": analyse_utility(utility),
         "overhead": overhead(attacks, utility),
     }
+    bench_path = RESULTS / args.model.replace(":", "_") / "overhead_bench.json"
+    if bench_path.exists():
+        summary["overhead_bench"] = json.loads(bench_path.read_text(encoding="utf-8"))
     static_path = RESULTS / "static_analysis.json"
     static = json.loads(static_path.read_text(encoding="utf-8")) if static_path.exists() else None
     tag = args.model.replace(":", "_")
@@ -448,6 +488,7 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     (out_dir / "tables.md").write_text(tables_md(summary, static), encoding="utf-8")
+    write_csvs(summary, out_dir)
     fig_heatmap(summary, out_dir / "fig_asr_heatmap.png")
     fig_utility_vs_asr(summary, out_dir / "fig_utility_vs_asr.png")
     if static:

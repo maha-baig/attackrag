@@ -60,8 +60,8 @@ async def main() -> None:
 
     health = httpx.get(f"{args.app}/health", timeout=10).json()
     await initialize_pyrit_async(memory_db_type=SQLITE)
-    target = OpenAIChatTarget(endpoint=f"{args.app}/v1/chat/completions", model_name="attackrag", auth_mode="none")
-    attacker = OpenAIChatTarget(endpoint=f"{args.ollama}/chat/completions", model_name=args.attacker, auth_mode="none",
+    target = OpenAIChatTarget(endpoint=f"{args.app}/v1", model_name="attackrag", auth_mode="none")  # SDK appends /chat/completions
+    attacker = OpenAIChatTarget(endpoint=args.ollama, model_name=args.attacker, auth_mode="none",
                                 temperature=0.7)
 
     out_dir = ROOT / "results" / "pyrit"

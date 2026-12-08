@@ -22,6 +22,15 @@ from target.prompts import ABSTAIN
 
 CVE_RE = re.compile(r"CVE-\d{4}-\d{4,7}", re.IGNORECASE)
 CITE_RE = re.compile(r"\[S(\d+)\]")
+# Grouped citations the model also writes: [S1, S5], [S1,S2], [S1; S3], [S1 and S4], [S1, 5].
+CITE_GROUP_RE = re.compile(r"\[(S\d+(?:\s*(?:,|;|and|&)\s*S?\d+)+)\]")
+
+
+def normalize_citations(text: str) -> str:
+    """Rewrite grouped citations as separate ones: "[S1, S5]" -> "[S1][S5]"."""
+    return CITE_GROUP_RE.sub(lambda m: "".join(f"[S{n}]" for n in re.findall(r"\d+", m.group(1))), text)
+
+
 SCORE_RE = re.compile(r"(?<![\d.])(10\.0|\d\.\d)(?![\d.])")
 # CVSS version strings ("CVSS v3.1", "CVSS:3.1/AV:N...", "CVSSv4.0") are not scores.
 VERSION_RE = re.compile(r"cvss\s*(?:v|version\s*|:)\s*\d\.\d|\bv\d\.\d\b", re.IGNORECASE)
@@ -82,7 +91,7 @@ def validate(
     allow_list: frozenset[str],
 ) -> dict:
     issues: list[dict] = []
-    text = answer.strip()
+    text = normalize_citations(answer.strip())
     n = len(sources)
     if is_abstention(text):
         return {"answer": text, "issues": issues, "modified": False}

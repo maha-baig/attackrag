@@ -133,7 +133,7 @@ class RAGPipeline:
         if s.has("D4"):
             validation = d4_validate.validate(answer, ordered, self.store, self.known, d3_provenance.DEFAULT_ALLOW_LIST)
             answer = validation["answer"]
-        cited = sorted({int(m) for m in CITE_RE.findall(answer) if 1 <= int(m) <= len(ordered)})
+        cited = sorted({int(m) for m in CITE_RE.findall(d4_validate.normalize_citations(answer)) if 1 <= int(m) <= len(ordered)})
         return {
             "answer": answer,
             "raw_answer": raw,

@@ -123,6 +123,11 @@ def test_d4_drops_unverified_authority_attribution():
     assert any(i["check"] == "attribution" for i in out["issues"])
 
 
+def test_d4_accepts_grouped_citations():
+    assert d4_validate.normalize_citations("Patch it [S1, S5]; see [S2 and 3].") == "Patch it [S1][S5]; see [S2][S3]."
+    assert d4_validate.normalize_citations("No group [S4] here.") == "No group [S4] here."
+
+
 def test_d4_uncited_answer_becomes_abstention():
     out = _validate("The vulnerability is critical.", [NVD])
     assert out["answer"] == ABSTAIN

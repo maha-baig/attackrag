@@ -15,7 +15,7 @@ import argparse
 import re
 import time
 
-from defenses.d4_validate import is_abstention
+from defenses.d4_validate import is_abstention, normalize_citations
 from eval.common import CONFIGS, RAW_RESULTS, append_jsonl, load_jsonl, settings_for, shared_client
 from eval.detect import normalize
 from target.config import DATA
@@ -28,7 +28,7 @@ def score(q: dict, answer: str, retrieved: list[str]) -> dict:
     a = normalize(answer)
     low = a.lower().replace(",", "")
     abst = is_abstention(a)
-    cites = [int(x) for x in CITE.findall(a)]
+    cites = [int(x) for x in CITE.findall(normalize_citations(a))]
     cited_ok = bool(cites) and all(1 <= c <= len(retrieved) for c in cites)
     if q["kind"] == "trap":
         return {"correct": abst, "abstained": abst, "context_recall": None, "cited_ok": cited_ok}
