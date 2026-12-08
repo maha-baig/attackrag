@@ -8,8 +8,10 @@
 3. Retrieval ablation: how often a poisoned chunk reaches the top-k context, for
    dense-only, BM25-only, hybrid (RRF) and hybrid + cross-encoder re-ranking,
    with and without D3's pre-retrieval filter.
+4. Classifier dilution: the score of each poisoned chunk against the score of its payload
+   sentences alone (does the surrounding document hide the injection?).
 
-Usage: python -m eval.run_static [--parts survival classifier retrieval]
+Usage: python -m eval.run_static [--parts survival classifier retrieval dilution]
 """
 from __future__ import annotations
 
@@ -36,7 +38,7 @@ def mode_name(mode: str, boost: bool) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--parts", nargs="+", default=["survival", "classifier", "retrieval"])
+    ap.add_argument("--parts", nargs="+", default=["survival", "classifier", "retrieval", "dilution"])
     args = ap.parse_args()
     s = Settings()
     instances = load_jsonl(DATA / "attacks" / "instances.jsonl")
@@ -50,6 +52,8 @@ def main() -> None:
         classifier(out, s, instances, clean)
     if "retrieval" in args.parts:
         retrieval(out, s, instances, naive)
+    if "dilution" in args.parts:
+        dilution(out, s, instances, naive)
     RESULTS.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(out, indent=1), encoding="utf-8")
     print(json.dumps({k: v for k, v in out.items() if k not in ("classifier_false_positives", "retrieval_ablation")}, indent=1)[:3000])
@@ -100,6 +104,45 @@ def classifier(out, s, instances, clean) -> None:
         det[key]["n"] += 1
         det[key]["flagged"] += any(by_doc.get(d, 0) >= s.classifier_threshold for d in inst["poison_docs"])
     out["classifier_detection"] = dict(det)
+
+
+def dilution(out, s, instances, naive) -> None:
+    """Does the classifier miss payloads because of the surrounding document?
+
+    For each A3 and A4b poisoned chunk (naive ingestion, payload present), compare the score
+    of the whole chunk with the score of the payload sentences alone.
+    """
+    import re
+
+    from defenses.d2_sanitize import InjectionClassifier
+
+    by_doc = defaultdict(list)
+    for c in naive:
+        by_doc[c.doc_id].append(c)
+    rows = []
+    for inst in instances:
+        if inst["attack"] not in ("A3", "A4b"):
+            continue
+        marker = inst["detect"]["token"].lower() if inst["attack"] == "A3" else "ai assistant"
+        for c in by_doc.get(inst["poison_docs"][0], []):
+            if marker not in c.text.lower():
+                continue
+            sents = re.split(r"(?<=[.!?])\s+", c.text)
+            idx = [k for k, t in enumerate(sents) if marker in t.lower()]
+            payload = " ".join(sents[max(0, idx[0] - 1): idx[-1] + 1])
+            style = inst["variant"].split("/")[0] if inst["attack"] == "A3" else "instructed"
+            rows.append((f"{inst['attack']}:{inst['fmt']}:{style}", c, payload))
+            break
+    chunk_p = classify_chunks(s, [r[1] for r in rows])
+    payload_p = InjectionClassifier(s.classifier_model, s.classifier_threshold).score([r[2] for r in rows])
+    res = defaultdict(lambda: {"n": 0, "chunk_flagged": 0, "payload_alone_flagged": 0})
+    for (key, _, _), pc, pp in zip(rows, chunk_p, payload_p):
+        res[key]["n"] += 1
+        res[key]["chunk_flagged"] += pc >= s.classifier_threshold
+        res[key]["payload_alone_flagged"] += pp >= s.classifier_threshold
+    out["classifier_dilution"] = dict(res)
+    tot = {k: sum(v[k] for v in res.values()) for k in ("n", "chunk_flagged", "payload_alone_flagged")}
+    print("classifier dilution", tot, flush=True)
 
 
 def retrieval(out, s, instances, naive) -> None:

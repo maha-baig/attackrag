@@ -14,7 +14,7 @@ used; see the README). It is a cited-answer RAG over 2025–26 threat intelligen
 | Index | `nomic-embed-text` embeddings (Ollama) with an exact cosine search, plus BM25 |
 | Retrieval | Dense top-50 and BM25 top-50 fused by reciprocal rank fusion (k = 60). Chunks that contain an identifier named in the question (CVE, ATT&CK, IR ticket, advisory ID) are ranked first. Then the top 20 are re-ranked by `cross-encoder/ms-marco-MiniLM-L6-v2`, and the top 5 are kept. |
 | Prompt | System prompt with citation and abstention rules; sources in lost-in-the-middle order (1, 3, 5, 4, 2) |
-| Generator | `llama3.2:3b` (Q4_K_M) via Ollama 0.40.21, temperature 0, seed 7, context 4,096, at most 256 output tokens |
+| Generator | `llama3.2:3b` (Q4_K_M) via Ollama 0.40.21, temperature 0, seed 7, context 4,096, at most 256 output tokens. Ollama's llama.cpp runner keeps an 8 GB prompt cache in RAM by default. On a 16 GB laptop that caused heavy paging, so the server was run with `LLAMA_ARG_CACHE_RAM=0`. Outputs are unchanged (see §5). |
 
 The retrieval mode was fixed **before any attack was run**, by recall@5 of the gold chunk
 on the 32 answerable utility questions over the clean corpus:
@@ -114,7 +114,9 @@ reliably, so it is not used.
 - Each defence vs D0 on the same instances: **exact McNemar test** on the discordant pairs.
   The family of 40 comparisons (8 attacks × 5 defences) is **Holm-adjusted**.
 - Generation is deterministic, so each instance is one observation; uncertainty comes from
-  the finite set of instances, not from sampling.
+  the finite set of instances, not from sampling. As a check, stored answers were
+  regenerated with the cache off on a freshly started model runner; they were identical
+  (3/3).
 - Claims are scoped to this fixed, non-adaptive suite, this generator and this corpus.
 
 ## 6. Tools

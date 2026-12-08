@@ -125,7 +125,9 @@ def test_analysis_runs_on_synthetic_rows(tmp_path):
     assert summary["attacks"]["d4_issues"]["ALL"] == {"cvss": 6 * len(analyze.ATTACKS)}
     assert "p_holm" in summary["attacks"]["mcnemar"]["ALL|A3"]
     md = analyze.tables_md(summary, {"utility_recall": {"dense": {"hit": 1, "n": 2}},
-                                     "retrieval_ablation": {"A3|dense|none": {"hit": 1, "n": 2}}})
+                                     "retrieval_ablation": {"A3|dense|none": {"hit": 1, "n": 2}},
+                                     "classifier_dilution": {"A3:md:ai_code": {"n": 5, "chunk_flagged": 0, "payload_alone_flagged": 5}}})
+    assert "Classifier dilution" in md
     assert "Table 1" in md and "clean recall@5" in md and "Table 8b" in md
     analyze.write_csvs(summary, tmp_path)
     assert (tmp_path / "asr.csv").read_text(encoding="utf-8").count("\n") == 1 + 2 * (len(analyze.ATTACKS) + 1)

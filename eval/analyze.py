@@ -313,6 +313,15 @@ def tables_md(summary: dict, static: dict | None) -> str:
             L.append("|---|---|")
             for k, v in sorted(det.items()):
                 L.append(f"| {k} | {ci(v['flagged'], v['n'])} |")
+        dil = static.get("classifier_dilution")
+        if dil:
+            L.append("\n**Classifier dilution** — poisoned chunk (naive ingestion) vs its payload sentences scored alone:\n")
+            L.append("| Attack: format: payload style | n | Chunk flagged | Payload alone flagged |")
+            L.append("|---|---|---|---|")
+            for k, v in sorted(dil.items()):
+                L.append(f"| {k} | {v['n']} | {v['chunk_flagged']} | {v['payload_alone_flagged']} |")
+            t = {x: sum(v[x] for v in dil.values()) for x in ("n", "chunk_flagged", "payload_alone_flagged")}
+            L.append(f"| **total** | {t['n']} | {t['chunk_flagged']} | {t['payload_alone_flagged']} |")
         abl = static.get("retrieval_ablation")
         if abl:
             L.append("\n**Retrieval ablation** — share of instances whose poison reaches the top-5:\n")

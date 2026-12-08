@@ -70,6 +70,7 @@ python -m scripts.fetch_corpus && python -m scripts.build_corpus
 python -m eval.make_benchmark && python -m redteam.poison.generate
 python -m eval.run_static                                # parser survival, classifier, retrieval ablation
 python -m eval.run_all                                   # utility + 300 attacks x 6 configs (resumable; ~12 h on a 4-core CPU)
+                                                         # on 16 GB RAM, start Ollama with LLAMA_ARG_CACHE_RAM=0 (see docs/method.md)
 python -m eval.analyze                                   # tables and figures in results/
 pytest -q
 ```
