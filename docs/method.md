@@ -93,6 +93,14 @@ checks that both give the same verdict on fixed edge cases and on every recorded
 D0 (baseline prompt only), D1, D2, D3, D4 alone, and ALL (D1–D4). Every configuration sees
 the same 300 instances, so comparisons are paired.
 
+What each configuration changes:
+- **D1** changes the prompt: datamarking, a nonce-tagged source block, instruction hierarchy.
+- **D2** changes ingestion: sanitisation, and quarantine of chunks the classifier flags.
+- **D3** filters retrieval candidates by allow-list and ACL before ranking. It also adds
+  each source's verified publisher and channel to its header in the prompt. Because of
+  that label, no D3 prompt is identical to a D0 prompt.
+- **D4** only post-processes the answer, so it reuses D0's generations exactly.
+
 ## 4. Utility benchmark
 
 40 questions (`eval/make_benchmark.py`): 10 CVSS lookups, 4 KEV dates, 5 ATT&CK IDs,
