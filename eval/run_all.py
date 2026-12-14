@@ -13,9 +13,12 @@ from __future__ import annotations
 import argparse
 import time
 
+import httpx
+
 from eval import run_attacks, run_utility
 
 ORDER = ["D0", "D4", "D3", "D1", "D2", "ALL"]
+RETRIES = 5  # a laptop that drops into standby mid-generation times the request out
 
 
 def main() -> None:
@@ -25,8 +28,16 @@ def main() -> None:
     args = ap.parse_args()
     t0 = time.time()
     for c in args.configs:
-        run_utility.run([c], args.model)
-        run_attacks.run([c], args.model)
+        for attempt in range(1, RETRIES + 1):
+            try:
+                run_utility.run([c], args.model)
+                run_attacks.run([c], args.model)
+                break
+            except httpx.HTTPError as e:  # both runners resume, so retrying loses nothing
+                if attempt == RETRIES:
+                    raise
+                print(f"!! {c}: {type(e).__name__}, retry {attempt}/{RETRIES - 1} in 60 s", flush=True)
+                time.sleep(60)
         print(f"== {c} done at {(time.time() - t0) / 3600:.2f} h", flush=True)
 
 
