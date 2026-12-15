@@ -158,7 +158,7 @@ By question type (correct):
 | D3 | 340 | 23.7 | 1486 | 52 | 1.68 |
 | D4 | 340 | cached | 1238 | 54 | 1.58 |
 
-These timings come from the main runs, which shared the CPU with other jobs; use Table 8b to compare configurations.
+These timings come from the main runs, which shared the CPU with other jobs, so they do not compare configurations fairly. Table 8b, when present, is the controlled benchmark.
 
 ## Table 9 — Static measurements (no generator)
 

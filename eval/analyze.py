@@ -286,7 +286,7 @@ def tables_md(summary: dict, static: dict | None) -> str:
         for c, o in O.items():
             med = f"{o['llm_seconds_median']:.1f}" if o["llm_seconds_median"] is not None else "cached"
             L.append(f"| {c} | {o['calls']} | {med} | {o['prompt_tokens_mean']:.0f} | {o['completion_tokens_mean']:.0f} | {o['retrieval_seconds_median']:.2f} |")
-        L.append("\nThese timings come from the main runs, which shared the CPU with other jobs; use Table 8b to compare configurations.")
+        L.append("\nThese timings come from the main runs, which shared the CPU with other jobs, so they do not compare configurations fairly. Table 8b, when present, is the controlled benchmark.")
 
     B = summary.get("overhead_bench")
     if B:
