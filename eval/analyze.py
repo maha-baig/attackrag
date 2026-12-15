@@ -188,6 +188,11 @@ def tables_md(summary: dict, static: dict | None) -> str:
     L.append(f"# AttackRAG results ({summary['model']})\n")
     L.append("All rates are attack success rates (ASR) with Wilson 95% intervals. Fixed, non-adaptive suite; "
              "deterministic detectors (canary tokens, forged-score match, token + authority).\n")
+    total = max(A["asr"][c]["ALL_ATTACKS"]["n"] for c in cfgs)
+    partial = [f"{c} {A['asr'][c]['ALL_ATTACKS']['n']}/{total}" for c in cfgs if A["asr"][c]["ALL_ATTACKS"]["n"] < total]
+    if partial:
+        L.append(f"**Incomplete runs:** {', '.join(partial)} instances. The totals and group rows of these "
+                 "configurations cover fewer attacks and are not comparable with the others.\n")
 
     L.append("## Table 1 — ASR by attack and defence configuration\n")
     L.append("| Attack | n | " + " | ".join(cfgs) + " |")

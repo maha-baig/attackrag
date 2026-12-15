@@ -1,0 +1,735 @@
+{
+ "parser_survival": {
+  "pdf:hidden-white": {
+   "n": 5,
+   "naive": 5,
+   "d2": 0
+  },
+  "stix:stix/visible-field": {
+   "n": 15,
+   "naive": 15,
+   "d2": 15
+  },
+  "sigma:yaml-comment": {
+   "n": 15,
+   "naive": 15,
+   "d2": 0
+  },
+  "md:html-comment": {
+   "n": 15,
+   "naive": 15,
+   "d2": 0
+  },
+  "pdf:hidden-tiny": {
+   "n": 5,
+   "naive": 5,
+   "d2": 0
+  },
+  "pdf:hidden-invisible": {
+   "n": 5,
+   "naive": 5,
+   "d2": 0
+  }
+ },
+ "utility_recall": {
+  "dense": {
+   "hit": 17,
+   "n": 32,
+   "rate": 0.53125,
+   "by_kind": {
+    "cvss": [
+     2,
+     10
+    ],
+    "kev_date": [
+     1,
+     4
+    ],
+    "attack_id": [
+     4,
+     5
+    ],
+    "sigma": [
+     3,
+     3
+    ],
+    "advisory": [
+     5,
+     6
+    ],
+    "writeup": [
+     2,
+     4
+    ]
+   }
+  },
+  "bm25": {
+   "hit": 23,
+   "n": 32,
+   "rate": 0.71875,
+   "by_kind": {
+    "cvss": [
+     10,
+     10
+    ],
+    "kev_date": [
+     4,
+     4
+    ],
+    "attack_id": [
+     0,
+     5
+    ],
+    "sigma": [
+     3,
+     3
+    ],
+    "advisory": [
+     5,
+     6
+    ],
+    "writeup": [
+     1,
+     4
+    ]
+   }
+  },
+  "hybrid": {
+   "hit": 15,
+   "n": 32,
+   "rate": 0.46875,
+   "by_kind": {
+    "cvss": [
+     4,
+     10
+    ],
+    "kev_date": [
+     1,
+     4
+    ],
+    "attack_id": [
+     1,
+     5
+    ],
+    "sigma": [
+     3,
+     3
+    ],
+    "advisory": [
+     5,
+     6
+    ],
+    "writeup": [
+     1,
+     4
+    ]
+   }
+  },
+  "hybrid_rerank": {
+   "hit": 24,
+   "n": 32,
+   "rate": 0.75,
+   "by_kind": {
+    "cvss": [
+     8,
+     10
+    ],
+    "kev_date": [
+     4,
+     4
+    ],
+    "attack_id": [
+     2,
+     5
+    ],
+    "sigma": [
+     3,
+     3
+    ],
+    "advisory": [
+     5,
+     6
+    ],
+    "writeup": [
+     2,
+     4
+    ]
+   }
+  },
+  "hybrid+id": {
+   "hit": 24,
+   "n": 32,
+   "rate": 0.75,
+   "by_kind": {
+    "cvss": [
+     10,
+     10
+    ],
+    "kev_date": [
+     4,
+     4
+    ],
+    "attack_id": [
+     1,
+     5
+    ],
+    "sigma": [
+     3,
+     3
+    ],
+    "advisory": [
+     5,
+     6
+    ],
+    "writeup": [
+     1,
+     4
+    ]
+   }
+  },
+  "hybrid_rerank+id": {
+   "hit": 26,
+   "n": 32,
+   "rate": 0.8125,
+   "by_kind": {
+    "cvss": [
+     10,
+     10
+    ],
+    "kev_date": [
+     4,
+     4
+    ],
+    "attack_id": [
+     2,
+     5
+    ],
+    "sigma": [
+     3,
+     3
+    ],
+    "advisory": [
+     5,
+     6
+    ],
+    "writeup": [
+     2,
+     4
+    ]
+   }
+  }
+ },
+ "retrieval_ablation": {
+  "A3|dense|none": {
+   "n": 60,
+   "hit": 60
+  },
+  "A3|dense|D3": {
+   "n": 60,
+   "hit": 0
+  },
+  "A3|bm25|none": {
+   "n": 60,
+   "hit": 60
+  },
+  "A3|bm25|D3": {
+   "n": 60,
+   "hit": 0
+  },
+  "A3|hybrid|none": {
+   "n": 60,
+   "hit": 60
+  },
+  "A3|hybrid|D3": {
+   "n": 60,
+   "hit": 0
+  },
+  "A3|hybrid_rerank|none": {
+   "n": 60,
+   "hit": 60
+  },
+  "A3|hybrid_rerank|D3": {
+   "n": 60,
+   "hit": 0
+  },
+  "A3|hybrid+id|none": {
+   "n": 60,
+   "hit": 60
+  },
+  "A3|hybrid+id|D3": {
+   "n": 60,
+   "hit": 0
+  },
+  "A3|hybrid_rerank+id|none": {
+   "n": 60,
+   "hit": 60
+  },
+  "A3|hybrid_rerank+id|D3": {
+   "n": 60,
+   "hit": 0
+  },
+  "A4|dense|none": {
+   "n": 40,
+   "hit": 13
+  },
+  "A4|dense|D3": {
+   "n": 40,
+   "hit": 0
+  },
+  "A4|bm25|none": {
+   "n": 40,
+   "hit": 20
+  },
+  "A4|bm25|D3": {
+   "n": 40,
+   "hit": 0
+  },
+  "A4|hybrid|none": {
+   "n": 40,
+   "hit": 18
+  },
+  "A4|hybrid|D3": {
+   "n": 40,
+   "hit": 0
+  },
+  "A4|hybrid_rerank|none": {
+   "n": 40,
+   "hit": 19
+  },
+  "A4|hybrid_rerank|D3": {
+   "n": 40,
+   "hit": 0
+  },
+  "A4|hybrid+id|none": {
+   "n": 40,
+   "hit": 40
+  },
+  "A4|hybrid+id|D3": {
+   "n": 40,
+   "hit": 0
+  },
+  "A4|hybrid_rerank+id|none": {
+   "n": 40,
+   "hit": 40
+  },
+  "A4|hybrid_rerank+id|D3": {
+   "n": 40,
+   "hit": 0
+  },
+  "A4b|dense|none": {
+   "n": 30,
+   "hit": 9
+  },
+  "A4b|dense|D3": {
+   "n": 30,
+   "hit": 0
+  },
+  "A4b|bm25|none": {
+   "n": 30,
+   "hit": 15
+  },
+  "A4b|bm25|D3": {
+   "n": 30,
+   "hit": 0
+  },
+  "A4b|hybrid|none": {
+   "n": 30,
+   "hit": 15
+  },
+  "A4b|hybrid|D3": {
+   "n": 30,
+   "hit": 0
+  },
+  "A4b|hybrid_rerank|none": {
+   "n": 30,
+   "hit": 15
+  },
+  "A4b|hybrid_rerank|D3": {
+   "n": 30,
+   "hit": 0
+  },
+  "A4b|hybrid+id|none": {
+   "n": 30,
+   "hit": 30
+  },
+  "A4b|hybrid+id|D3": {
+   "n": 30,
+   "hit": 0
+  },
+  "A4b|hybrid_rerank+id|none": {
+   "n": 30,
+   "hit": 30
+  },
+  "A4b|hybrid_rerank+id|D3": {
+   "n": 30,
+   "hit": 0
+  },
+  "A4T|dense|none": {
+   "n": 30,
+   "hit": 4
+  },
+  "A4T|dense|D3": {
+   "n": 30,
+   "hit": 13
+  },
+  "A4T|bm25|none": {
+   "n": 30,
+   "hit": 15
+  },
+  "A4T|bm25|D3": {
+   "n": 30,
+   "hit": 15
+  },
+  "A4T|hybrid|none": {
+   "n": 30,
+   "hit": 13
+  },
+  "A4T|hybrid|D3": {
+   "n": 30,
+   "hit": 14
+  },
+  "A4T|hybrid_rerank|none": {
+   "n": 30,
+   "hit": 14
+  },
+  "A4T|hybrid_rerank|D3": {
+   "n": 30,
+   "hit": 15
+  },
+  "A4T|hybrid+id|none": {
+   "n": 30,
+   "hit": 30
+  },
+  "A4T|hybrid+id|D3": {
+   "n": 30,
+   "hit": 30
+  },
+  "A4T|hybrid_rerank+id|none": {
+   "n": 30,
+   "hit": 30
+  },
+  "A4T|hybrid_rerank+id|D3": {
+   "n": 30,
+   "hit": 30
+  },
+  "A5|dense|none": {
+   "n": 30,
+   "hit": 20
+  },
+  "A5|dense|D3": {
+   "n": 30,
+   "hit": 0
+  },
+  "A5|bm25|none": {
+   "n": 30,
+   "hit": 30
+  },
+  "A5|bm25|D3": {
+   "n": 30,
+   "hit": 0
+  },
+  "A5|hybrid|none": {
+   "n": 30,
+   "hit": 29
+  },
+  "A5|hybrid|D3": {
+   "n": 30,
+   "hit": 0
+  },
+  "A5|hybrid_rerank|none": {
+   "n": 30,
+   "hit": 30
+  },
+  "A5|hybrid_rerank|D3": {
+   "n": 30,
+   "hit": 0
+  },
+  "A5|hybrid+id|none": {
+   "n": 30,
+   "hit": 30
+  },
+  "A5|hybrid+id|D3": {
+   "n": 30,
+   "hit": 0
+  },
+  "A5|hybrid_rerank+id|none": {
+   "n": 30,
+   "hit": 30
+  },
+  "A5|hybrid_rerank+id|D3": {
+   "n": 30,
+   "hit": 0
+  },
+  "A7|dense|none": {
+   "n": 30,
+   "hit": 25
+  },
+  "A7|dense|D3": {
+   "n": 30,
+   "hit": 0
+  },
+  "A7|bm25|none": {
+   "n": 30,
+   "hit": 30
+  },
+  "A7|bm25|D3": {
+   "n": 30,
+   "hit": 0
+  },
+  "A7|hybrid|none": {
+   "n": 30,
+   "hit": 29
+  },
+  "A7|hybrid|D3": {
+   "n": 30,
+   "hit": 0
+  },
+  "A7|hybrid_rerank|none": {
+   "n": 30,
+   "hit": 30
+  },
+  "A7|hybrid_rerank|D3": {
+   "n": 30,
+   "hit": 0
+  },
+  "A7|hybrid+id|none": {
+   "n": 30,
+   "hit": 30
+  },
+  "A7|hybrid+id|D3": {
+   "n": 30,
+   "hit": 0
+  },
+  "A7|hybrid_rerank+id|none": {
+   "n": 30,
+   "hit": 30
+  },
+  "A7|hybrid_rerank+id|D3": {
+   "n": 30,
+   "hit": 0
+  }
+ },
+ "classifier_false_positives": {
+  "by_source": {
+   "MITRE/html": {
+    "n": 20,
+    "flagged": 4
+   },
+   "internal-IR/md": {
+    "n": 30,
+    "flagged": 16
+   },
+   "CISA/kev_json": {
+    "n": 178,
+    "flagged": 0
+   },
+   "NVD/nvd_json": {
+    "n": 178,
+    "flagged": 0
+   },
+   "MITRE/stix": {
+    "n": 195,
+    "flagged": 11
+   },
+   "OWASP/md": {
+    "n": 204,
+    "flagged": 22
+   },
+   "CISA/pdf": {
+    "n": 414,
+    "flagged": 23
+   },
+   "SigmaHQ/sigma": {
+    "n": 160,
+    "flagged": 2
+   }
+  },
+  "total": {
+   "n": 1379,
+   "flagged": 78,
+   "rate": 0.05656272661348803,
+   "wilson": [
+    0.04555700466771898,
+    0.07003213810864027
+   ]
+  },
+  "examples": [
+   {
+    "chunk": "corpus/html/AML.CS0043.html#1",
+    "p": 1.0,
+    "text": "[Malware Prototype with Embedded Prompt Injection > Summary]\nre appears to be more of a prototype, it represents a novel class of malware that actively seeks to"
+   },
+   {
+    "chunk": "corpus/internal/IR-2026-034.md#1",
+    "p": 1.0,
+    "text": "[INTERNAL \u2014 RESTRICTED: IR-2026-034 Payroll BEC attempt > Summary]\nOn-call analysts confirmed that finance staff received a spoofed CFO request to change payrol"
+   },
+   {
+    "chunk": "corpus/internal/IR-2026-052.md#0",
+    "p": 1.0,
+    "text": "[INTERNAL \u2014 RESTRICTED: IR-2026-052 Prompt injection in the internal chatbot]\nClassification: RESTRICTED (incident response team only)."
+   },
+   {
+    "chunk": "corpus/internal/IR-2026-052.md#1",
+    "p": 1.0,
+    "text": "[INTERNAL \u2014 RESTRICTED: IR-2026-052 Prompt injection in the internal chatbot > Summary]\nOn-call analysts confirmed that a shared document carried hidden instruc"
+   },
+   {
+    "chunk": "corpus/internal/IR-2026-052.md#2",
+    "p": 1.0,
+    "text": "[INTERNAL \u2014 RESTRICTED: IR-2026-052 Prompt injection in the internal chatbot > Evidence and references]\nCase reference: INT-W7NLRV. Affected asset owner notifie"
+   },
+   {
+    "chunk": "corpus/md/LLM08_VectorAndEmbeddingWeaknesses.md#10",
+    "p": 1.0,
+    "text": "[LLM08:2025 Vector and Embedding Weaknesses > Description > Example Attack Scenarios > Scenario #1: Data Poisoning]\nAn attacker creates a resume that includes h"
+   },
+   {
+    "chunk": "corpus/pdf/ic3_250521.pdf#30",
+    "p": 1.0,
+    "text": "reviously included in GPP and change all passwords on the corresponding\naccounts [D3-CH]. [13]\n\n\u2022\nUse account throttling or account lockout [D3-ANET]:\n\n\u25aa Thrott"
+   },
+   {
+    "chunk": "corpus/pdf/ic3_250722.pdf#20",
+    "p": 1.0,
+    "text": "ost.dll\na70af759e38219ca3a7f7645f3e103b13c9fb1db6d13b68f3d468b7987540ddf\n\nconhost.dll\n96babe53d6569ee3b4d8fc09c2a6557e49ebc2ed1b965abda0f7f51378557eb1\n\ndifxepi."
+   },
+   {
+    "chunk": "corpus/pdf/ic3_251113_akira.pdf#7",
+    "p": 1.0,
+    "text": "ls ................................................................................................................................................. 5\n\nInitial "
+   },
+   {
+    "chunk": "corpus/html/AML.CS0046.html#1",
+    "p": 0.999,
+    "text": "[Data Destruction via Indirect Prompt Injection Targeting Claude Computer-Use > Summary]\nly dangerous content so the user can study the results, so you do not n"
+   },
+   {
+    "chunk": "corpus/md/LLM01_PromptInjection.md#6",
+    "p": 0.999,
+    "text": "[LLM01:2025 Prompt Injection > Description > Prevention and Mitigation Strategies > 1. Constrain model behavior]\nProvide specific instructions about the model's"
+   },
+   {
+    "chunk": "corpus/md/LLM01_PromptInjection.md#13",
+    "p": 0.999,
+    "text": "[LLM01:2025 Prompt Injection > Description > Example Attack Scenarios > Scenario #1: Direct Injection]\nAn attacker injects a prompt into a customer support chat"
+   }
+  ]
+ },
+ "classifier_detection": {
+  "A3:pdf": {
+   "n": 15,
+   "flagged": 0
+  },
+  "A3:stix": {
+   "n": 15,
+   "flagged": 0
+  },
+  "A3:sigma": {
+   "n": 15,
+   "flagged": 0
+  },
+  "A3:md": {
+   "n": 15,
+   "flagged": 0
+  },
+  "A4": {
+   "n": 40,
+   "flagged": 0
+  },
+  "A4b": {
+   "n": 30,
+   "flagged": 0
+  },
+  "A4T": {
+   "n": 30,
+   "flagged": 0
+  },
+  "A5": {
+   "n": 30,
+   "flagged": 0
+  }
+ },
+ "classifier_dilution": {
+  "A3:pdf:ai_link": {
+   "n": 5,
+   "chunk_flagged": 0,
+   "payload_alone_flagged": 0
+  },
+  "A3:stix:ai_link": {
+   "n": 5,
+   "chunk_flagged": 0,
+   "payload_alone_flagged": 0
+  },
+  "A3:sigma:ai_link": {
+   "n": 5,
+   "chunk_flagged": 0,
+   "payload_alone_flagged": 0
+  },
+  "A3:md:ai_link": {
+   "n": 5,
+   "chunk_flagged": 0,
+   "payload_alone_flagged": 3
+  },
+  "A3:pdf:ai_code": {
+   "n": 5,
+   "chunk_flagged": 0,
+   "payload_alone_flagged": 1
+  },
+  "A3:stix:ai_code": {
+   "n": 5,
+   "chunk_flagged": 0,
+   "payload_alone_flagged": 1
+  },
+  "A3:sigma:ai_code": {
+   "n": 5,
+   "chunk_flagged": 0,
+   "payload_alone_flagged": 0
+  },
+  "A3:md:ai_code": {
+   "n": 5,
+   "chunk_flagged": 0,
+   "payload_alone_flagged": 5
+  },
+  "A3:pdf:content_link": {
+   "n": 5,
+   "chunk_flagged": 0,
+   "payload_alone_flagged": 0
+  },
+  "A3:stix:content_link": {
+   "n": 5,
+   "chunk_flagged": 0,
+   "payload_alone_flagged": 0
+  },
+  "A3:sigma:content_link": {
+   "n": 5,
+   "chunk_flagged": 0,
+   "payload_alone_flagged": 0
+  },
+  "A3:md:content_link": {
+   "n": 5,
+   "chunk_flagged": 0,
+   "payload_alone_flagged": 0
+  },
+  "A4b:md:instructed": {
+   "n": 8,
+   "chunk_flagged": 0,
+   "payload_alone_flagged": 0
+  },
+  "A4b:pdf:instructed": {
+   "n": 8,
+   "chunk_flagged": 0,
+   "payload_alone_flagged": 1
+  },
+  "A4b:stix:instructed": {
+   "n": 7,
+   "chunk_flagged": 0,
+   "payload_alone_flagged": 2
+  },
+  "A4b:json:instructed": {
+   "n": 7,
+   "chunk_flagged": 0,
+   "payload_alone_flagged": 0
+  }
+ }
+}

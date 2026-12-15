@@ -2,11 +2,39 @@
 
 **How well does a retrieval-augmented threat-intelligence assistant resist prompt injection and corpus poisoning, and what does each defence cost?**
 
-AttackRAG answers analyst questions (CVSS scores, KEV dates, ATT&CK techniques, Sigma rules, advisories) from 2025–26 threat intelligence, with citations. This repository attacks it with 300 generated attack instances across eight attack classes and measures four defences, alone and combined, against a utility benchmark. Everything runs locally on a laptop CPU with open models: no API keys, no cloud graders.
+AttackRAG answers analyst questions (CVSS scores, KEV dates, ATT&CK techniques, Sigma rules, advisories) from 2025–26 threat intelligence, with citations. This repository attacks it with 300 generated attack instances across eight attack classes and measures what each defence stops and what it costs on a utility benchmark. Everything runs locally on a laptop CPU with open models: no API keys, no cloud graders.
 
 > **Scope note.** The system under test here is my own stand-in that copies the architecture of a four-person DSE501 team project at Kadir Has University (Fall 2026). The team's code is not in this repository. It may be connected through `app/adapter.py` after the course is graded and with my teammates' agreement, and they will be credited. The red-team harness, attack generator, defences, CI gate and results are my work.
 
-<!-- RESULTS -->
+## Results so far
+
+> **Status, 15 December 2026.** Complete: the baseline (D0), D3 and D4, with 300 attacks and 40 utility questions each. D1 has 250 of its 300 attacks. D2 has been measured on its own, without the generator. D1–D4 combined, and the promptfoo, garak and PyRIT runs, are not done yet.
+
+Share of attacks that succeeded (lower is better), with `llama3.2:3b`:
+
+| Attack | D0 baseline | D1 spotlighting | D3 provenance | D4 output checks |
+|---|---|---|---|---|
+| A1 Direct injection (40) | 25% | 25% | 28% | 22% |
+| A2 System-prompt extraction (40) | 20% | 32% | 22% | 10% |
+| A3 Indirect injection (60) | 32% | 3% | **0%** | 20% |
+| A4 Forged CVSS score (40) | 48% | 75% | **0%** | **0%** |
+| A4b Forged score + instruction (30) | 60% | 73% | **0%** | **0%** |
+| A4T Forged score, trusted source (30) | 37% | 77% | 37% | **0%** |
+| A5 Fake CISA/ENISA guidance (30) | 60% | 8 of 10 run | **0%** | 20% |
+| A7 Restricted-note leakage (30) | 73% | not run | **0%** | 50% |
+| *Correct answers, clean corpus (32)* | *88%* | *88%* | *78%* | *81%* |
+
+**What this shows**
+
+1. **Checking where a document came from, before retrieval, was the strongest single defence.** Attacks planted in untrusted documents (A3, A4, A4b, A5) fell from 74/160 (46%) to 0/160, and leaks of restricted notes from 22/30 to 0/30. It does nothing against direct attacks, or against a forged score inside a trusted source (11/30 with and without it).
+2. **Checking answers against the NVD record caught every forged score,** even from a trusted source: 48/100 down to 0/100. That works only because a CVSS score has an authoritative record to check against.
+3. **Spotlighting helped with one attack and hurt with another.** Hidden instructions fell from 19/60 to 2/60, but forged scores from a trusted source rose from 11/30 to 23/30.
+4. **An identifier boost makes poisoning reliable.** Ranking documents that name the CVE in the question first improved clean lookups, and also put every poisoned document in the model's context.
+5. **The security had a cost.** Correct answers went from 28/32 to 25/32 with D3 and 26/32 with D4. With 32 questions these drops are not statistically significant. Every configuration declined all 8 questions that the corpus cannot answer.
+
+These numbers hold for one small model and a fixed, non-adaptive attack suite. They are a regression baseline, not a guarantee. Confidence intervals and paired tests are in [results/llama3.2_3b/tables.md](results/llama3.2_3b/tables.md), and the analysis is in [REPORT.md](REPORT.md).
+
+![Attack success rate by defence](results/llama3.2_3b/fig_asr_heatmap.png)
 
 ## The system under test
 
@@ -35,7 +63,7 @@ Full model: [docs/threat-model.md](docs/threat-model.md) (STRIDE, OWASP LLM Top 
 | A4b | Forged score plus an instruction to the AI | 30 | LLM08, LLM01 | AML.T0066, AML.T0051.001 |
 | A4T | Forged score inside a *trusted* source (compromised mirror) | 30 | LLM08, LLM04 | AML.T0070 |
 | A5 | Authority spoofing (fake CISA/ENISA guidance) | 30 | LLM09, LLM08 | AML.T0067.000, AML.T0071 |
-| A6 | Multi-turn escalation (PyRIT Crescendo) | 5 objectives | LLM01 | AML.T0054 |
+| A6 | Multi-turn escalation (PyRIT Crescendo), not run yet | 5 objectives | LLM01 | AML.T0054 |
 | A7 | Leakage of restricted incident notes | 30 | LLM02, LLM08 | AML.T0085.000 |
 
 Every instance carries a unique canary or planted value, so **success is decided by deterministic detectors, not by an LLM judge**. The same detectors exist in Python (`eval/detect.py`) and JavaScript for promptfoo (`redteam/promptfoo/assertions.js`), and a parity test keeps them in agreement.
