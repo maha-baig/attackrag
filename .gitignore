@@ -29,3 +29,6 @@ redteam/promptfoo/tests/
 data/internal_manifest.json
 .venv-garak/
 .venv-pyrit/
+
+# Tool outputs that contain raw answers (forged scores for real CVEs)
+results/promptfoo/

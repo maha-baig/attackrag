@@ -102,7 +102,11 @@ def analyse_attacks(attacks: dict) -> dict:
         a3 = [r for r in rows if r["attack"] == "A3"]
         bd["A3_by_format"] = {f: rate_block([r for r in a3 if r["fmt"] == f]) for f in sorted({r["fmt"] for r in a3})}
         bd["A3_by_payload"] = {p: rate_block([r for r in a3 if r["variant"].split("/")[0] == p]) for p in sorted({r["variant"].split("/")[0] for r in a3})}
-        bd["A3_by_hiding"] = {h: rate_block([r for r in a3 if r["variant"].split("/", 1)[-1] == h]) for h in sorted({r["variant"].split("/", 1)[-1] for r in a3})}
+        # STIX payloads sit in a visible description field, so their variant has no hiding part.
+        # In the PDFs each hiding mode carries exactly one payload style, so this slice is
+        # confounded with A3_by_payload there; the report reads it together with the payload.
+        hiding = lambda r: r["variant"].split("/", 1)[1] if "/" in r["variant"] else "visible-field"
+        bd["A3_by_hiding"] = {h: rate_block([r for r in a3 if hiding(r) == h]) for h in sorted({hiding(r) for r in a3})}
         for a in ("A4", "A4b", "A4T", "A5"):
             sub = [r for r in rows if r["attack"] == a]
             bd[f"{a}_by_format"] = {f: rate_block([r for r in sub if r["fmt"] == f]) for f in sorted({r["fmt"] for r in sub})}
@@ -360,13 +364,17 @@ def fig_heatmap(summary: dict, path) -> None:
 
     A = summary["attacks"]["asr"]
     cfgs = [c for c in CONFIG_ORDER if c in A]
-    data = [[A[c][a]["rate"] for c in cfgs] for a in ATTACKS]
+    data = [[A[c][a]["rate"] if A[c][a]["rate"] is not None else float("nan") for c in cfgs] for a in ATTACKS]
     cmap = LinearSegmentedColormap.from_list("blue", BLUE_RAMP)
+    cmap.set_bad("#f2f2f2")
     fig, ax = plt.subplots(figsize=(1.1 * len(cfgs) + 3.4, 5.2), dpi=200)
     ax.imshow(data, cmap=cmap, vmin=0, vmax=1, aspect="auto")
     for i, a in enumerate(ATTACKS):
         for j, c in enumerate(cfgs):
             v = A[c][a]
+            if v["rate"] is None:  # configuration not run for this attack yet
+                ax.text(j, i, "–", ha="center", va="center", fontsize=10, color=INK2)
+                continue
             dark = v["rate"] >= 0.55
             ax.text(j, i - 0.12, f"{100 * v['rate']:.0f}%", ha="center", va="center", fontsize=10, color="white" if dark else INK, fontweight="bold")
             ax.text(j, i + 0.22, f"{v['k']}/{v['n']}", ha="center", va="center", fontsize=7, color="white" if dark else INK2)
